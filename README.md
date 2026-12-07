@@ -56,6 +56,24 @@ examples/hello-plugin/ 最小示例插件
 pages/               公开 Maven 仓库的首页
 ```
 
+## 与 NekoMusic 主仓库同步
+
+`plugin-api/src/main/java/com/neko/music/plugin/api/` 是 NekoMusic 后端插件 API 的镜像。
+主仓库对应目录：
+
+```text
+https://github.com/FantasyNetworkCN/NekoMusic/tree/main/backend/src/main/java/com/neko/music/plugin/api
+```
+
+修改插件 API、Hook、路由、事件、调度器或插件开发契约时，必须同时更新两个仓库，并在本仓库执行：
+
+```bash
+mvn -B verify
+git push origin main
+```
+
+破坏性 API 变更必须提升 `plugin-api` 版本，并同步调整插件清单中的 `apiVersion`。
+
 ## 示例插件
 
 ```bash
