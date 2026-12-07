@@ -1,0 +1,9 @@
+{
+  "apiVersion": 1,
+  "id": "hello-plugin",
+  "name": "Hello Plugin",
+  "version": "1.0.0",
+  "mainClass": "com.example.helloplugin.HelloPlugin",
+  "description": "NekoMusic 最小插件示例",
+  "author": "NekoCore"
+}

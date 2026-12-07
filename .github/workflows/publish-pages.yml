@@ -1,0 +1,43 @@
+name: Publish Maven Repository
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Build Maven repository
+        run: |
+          mkdir -p "${GITHUB_WORKSPACE}/.maven-repo"
+          mvn -B -DskipTests \
+            -pl plugin-api -am \
+            -DaltDeploymentRepository=pages::default::file://${GITHUB_WORKSPACE}/.maven-repo \
+            deploy
+          cp pages/index.html .maven-repo/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .maven-repo
+      - id: deployment
+        uses: actions/deploy-pages@v4
