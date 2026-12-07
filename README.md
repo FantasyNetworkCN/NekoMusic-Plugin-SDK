@@ -156,7 +156,8 @@ my-plugin.jar
 
 ## 发布
 
-- 推送 `v*` tag 或手动运行 **Publish Maven Repository**，会发布到 GitHub Pages 公共 Maven 仓库。
+- 推送 `main` 或手动运行 **Publish Maven Repository**，会发布到 GitHub Pages 公共 Maven 仓库。
+- `v*` tag 用于标记版本和创建 GitHub Release。
 - 手动运行 **Publish GitHub Packages**，会同时发布到 GitHub Packages。
 
 当前版本为 `1.0.1`，对应插件清单中的 `apiVersion: 1`。
