@@ -13,7 +13,7 @@ https://fantasynetworkcn.github.io/NekoMusic-Plugin-SDK/
 坐标：
 
 ```text
-cn.nekocore.nekomusic:plugin-api:1.0.0
+cn.nekocore.nekomusic:plugin-api:1.0.1
 ```
 
 ### Maven
@@ -29,7 +29,7 @@ cn.nekocore.nekomusic:plugin-api:1.0.0
 <dependency>
   <groupId>cn.nekocore.nekomusic</groupId>
   <artifactId>plugin-api</artifactId>
-  <version>1.0.0</version>
+  <version>1.0.1</version>
   <scope>provided</scope>
 </dependency>
 ```
@@ -42,7 +42,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly("cn.nekocore.nekomusic:plugin-api:1.0.0")
+    compileOnly("cn.nekocore.nekomusic:plugin-api:1.0.1")
 }
 ```
 
@@ -95,6 +95,37 @@ examples/hello-plugin/target/hello-plugin.jar
 /api/plugin/hello-plugin/hello
 ```
 
+## 路由
+
+相对路由会自动挂到插件命名空间：
+
+```java
+context.routes().get("/hello", handler);
+// GET /api/plugin/my-plugin/hello
+```
+
+需要固定路径时使用绝对路由：
+
+```java
+context.routes().getAbsolute("/api/ad", handler);
+```
+
+绝对路由由宿主统一分派，不需要操作 Jetty；插件卸载时自动移除。`/api/admin`、`/api/plugin`、
+`/sso`、`/update` 为保留路径，插件不能覆盖。
+
+## 数据库
+
+插件 API 暴露标准 JDBC `DataSource`，无需依赖后端内部类：
+
+```java
+try (var connection = context.dataSource().getConnection();
+     var statement = connection.prepareStatement("SELECT 1")) {
+    statement.execute();
+}
+```
+
+连接池由 NekoMusic 管理，插件不得关闭返回的 `DataSource` 或全局连接池。
+
 ## JAR 格式
 
 ```text
@@ -110,7 +141,7 @@ my-plugin.jar
   "apiVersion": 1,
   "id": "my-plugin",
   "name": "My Plugin",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "mainClass": "com.example.MyPlugin",
   "description": "示例插件",
   "author": "NekoCore"
@@ -128,4 +159,4 @@ my-plugin.jar
 - 推送 `v*` tag 或手动运行 **Publish Maven Repository**，会发布到 GitHub Pages 公共 Maven 仓库。
 - 手动运行 **Publish GitHub Packages**，会同时发布到 GitHub Packages。
 
-当前版本为 `1.0.0`，对应插件清单中的 `apiVersion: 1`。
+当前版本为 `1.0.1`，对应插件清单中的 `apiVersion: 1`。
