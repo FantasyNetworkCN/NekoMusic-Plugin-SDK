@@ -13,7 +13,7 @@ https://fantasynetworkcn.github.io/NekoMusic-Plugin-SDK/
 坐标：
 
 ```text
-cn.nekocore.nekomusic:plugin-api:1.0.2
+cn.nekocore.nekomusic:plugin-api:1.0.3
 ```
 
 ### Maven
@@ -29,7 +29,7 @@ cn.nekocore.nekomusic:plugin-api:1.0.2
 <dependency>
   <groupId>cn.nekocore.nekomusic</groupId>
   <artifactId>plugin-api</artifactId>
-  <version>1.0.2</version>
+  <version>1.0.3</version>
   <scope>provided</scope>
 </dependency>
 ```
@@ -42,7 +42,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly("cn.nekocore.nekomusic:plugin-api:1.0.2")
+    compileOnly("cn.nekocore.nekomusic:plugin-api:1.0.3")
 }
 ```
 
@@ -141,7 +141,7 @@ my-plugin.jar
   "apiVersion": 1,
   "id": "my-plugin",
   "name": "My Plugin",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "mainClass": "com.example.MyPlugin",
   "description": "示例插件",
   "author": "NekoCore",
@@ -225,4 +225,4 @@ context.hooks()
 - `v*` tag 用于标记版本和创建 GitHub Release。
 - 手动运行 **Publish GitHub Packages**，会同时发布到 GitHub Packages。
 
-当前版本为 `1.0.2`，对应插件清单中的 `apiVersion: 1`。
+当前版本为 `1.0.3`，对应插件清单中的 `apiVersion: 1`。
