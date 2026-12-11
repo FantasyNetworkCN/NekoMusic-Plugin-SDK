@@ -13,7 +13,7 @@ https://fantasynetworkcn.github.io/NekoMusic-Plugin-SDK/
 坐标：
 
 ```text
-cn.nekocore.nekomusic:plugin-api:1.0.1
+cn.nekocore.nekomusic:plugin-api:1.0.2
 ```
 
 ### Maven
@@ -29,7 +29,7 @@ cn.nekocore.nekomusic:plugin-api:1.0.1
 <dependency>
   <groupId>cn.nekocore.nekomusic</groupId>
   <artifactId>plugin-api</artifactId>
-  <version>1.0.1</version>
+  <version>1.0.2</version>
   <scope>provided</scope>
 </dependency>
 ```
@@ -42,7 +42,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly("cn.nekocore.nekomusic:plugin-api:1.0.1")
+    compileOnly("cn.nekocore.nekomusic:plugin-api:1.0.2")
 }
 ```
 
@@ -141,11 +141,76 @@ my-plugin.jar
   "apiVersion": 1,
   "id": "my-plugin",
   "name": "My Plugin",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "mainClass": "com.example.MyPlugin",
   "description": "示例插件",
-  "author": "NekoCore"
+  "author": "NekoCore",
+  "admin": {
+    "title": "示例设置",
+    "icon": "settings",
+    "page": "web/index.html"
+  }
 }
+```
+
+`admin.page` 可选，必须是 JAR 内的 HTML 相对路径。声明后后台「运营」会新增插件页面入口，
+页面资源通过管理员鉴权接口读取；同目录下的 CSS / JS / 图片可作为相对资源加载。
+
+## 插件后台设置
+
+插件设置页与后台 API 必须使用宿主鉴权：
+
+```java
+if (!context.admin().requireAdmin(request, response)) {
+    return;
+}
+```
+
+`context.admin().adminUserId(request)` 与 `adminUsername(request)` 可读取当前管理员身份。
+不要自行解析前端传入的角色字段。
+
+## 曲库入库
+
+插件取得音频、封面与歌词后，必须通过宿主入库服务写入曲库：
+
+```java
+var result = context.musicIngest().ingest(new PluginMusicIngest.Request(
+        audioFile,
+        coverFile,
+        title,
+        artist,
+        album,
+        language,
+        tags,
+        durationSeconds,
+        null,
+        false,
+        lyricsContent,
+        "lrc"
+));
+```
+
+宿主负责音频校验、内容过滤、去重、文件落盘、数据库写入与检索索引刷新。插件不得直接写
+`music`、`lyrics` 或媒体目录。
+
+## 外部曲目 Fetch Hook
+
+歌单导入未命中站内曲库时，主站会调用：
+
+```text
+com.neko.music.service.ExternalFetchBridge.fetch(ExternalFetchRequest, ExternalFetchProgress)
+```
+
+插件可在 `before` 阶段接管并替换返回值：
+
+```java
+context.hooks()
+        .target("com.neko.music.service.ExternalFetchBridge")
+        .method("fetch", ExternalFetchRequest.class, ExternalFetchProgress.class)
+        .before(call -> HookResult.replace(fetchAndIngest(
+                (ExternalFetchRequest) call.arguments()[0],
+                (ExternalFetchProgress) call.arguments()[1])))
+        .install();
 ```
 
 ## 完整后端权限
@@ -160,4 +225,4 @@ my-plugin.jar
 - `v*` tag 用于标记版本和创建 GitHub Release。
 - 手动运行 **Publish GitHub Packages**，会同时发布到 GitHub Packages。
 
-当前版本为 `1.0.1`，对应插件清单中的 `apiVersion: 1`。
+当前版本为 `1.0.2`，对应插件清单中的 `apiVersion: 1`。
